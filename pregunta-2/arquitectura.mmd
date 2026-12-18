@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph entrega["Entrega de cambios"]
+        direction LR
+        GH[Repositorio en GitHub] --> GA[GitHub Actions:<br/>pruebas y build]
+        GA --> ECR[(ECR:<br/>imagen Docker)]
+        GA -->|terraform apply| STG[Staging]
+        STG -->|aprobación| PRD[Producción]
+    end
+    subgraph ejecucion["Ejecución de una solicitud, igual en staging y producción"]
+        direction LR
+        C[Cliente:<br/>curl, script o SDK] -->|HTTPS + API key| G[API Gateway]
+        G -->|JSON + X-Model-Version| C
+        G -->|rechazos:<br/>sin key 403<br/>sobre cuota 429<br/>archivo grande 413| C
+        G --> L@{ shape: procs, label: "AWS Lambda:<br/>FastAPI + cvxpy<br/>─────<br/>0 a N instancias,<br/>una por solicitud" }
+        L --> DB[(DynamoDB:<br/>registro de optimizaciones)]
+        L --> CW[CloudWatch:<br/>logs, métricas, alarmas]
+    end
+    entrega -.->|despliega imagen e infraestructura| ejecucion
