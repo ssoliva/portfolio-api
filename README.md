@@ -98,7 +98,17 @@ uv run pytest
 | [`test_returns_csv.py`](tests/test_returns_csv.py) | Reglas de lectura del CSV. |
 | [`test_api.py`](tests/test_api.py) | El contrato HTTP, incluido el curl del enunciado. |
 
-Tiempos medidos en un Mac M-series: ~0,02 s con el archivo de ejemplo (12 activos y 500 fechas). El peor caso que permiten los topes (2 MiB y 250 activos; por ejemplo, 150 activos con ~2.000 fechas y un tope de riesgo activo) tarda ~4,6 s.
+Tiempos de respuesta medidos contra el servicio desplegado (1 vCPU y 512 MiB en Cloud Run), incluida la red:
+
+| Caso | Tiempo |
+|---|---|
+| Archivo de ejemplo (12 activos, 500 fechas), con el curl de arriba | ~0,7 s |
+| 150 activos y ~1.850 fechas, sin tope de riesgo activo | ~5,4 s |
+| 250 activos y ~1.100 fechas, sin tope de riesgo activo | ~8,7 s |
+| 150 activos y ~1.850 fechas, con el tope de riesgo activo | ~20 s |
+| 250 activos y ~1.100 fechas, con el tope de riesgo activo (peor caso permitido) | ~26 s |
+
+Los cuatro casos grandes son archivos sintéticos de casi 2 MiB, el máximo permitido. El tiempo crece sobre todo con el número de activos y con que el tope de riesgo esté activo, porque agrega una etapa (el riesgo mínimo) y la restricción de volatilidad hace más pesada cada resolución. El servicio acepta solicitudes de hasta 120 s.
 
 ## Correr localmente
 
